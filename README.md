@@ -1,6 +1,12 @@
 <img src="public/mark.svg" alt="StackDesk open book logo" width="52">
 
 # StackDesk
+## Live Demo
+
+[Launch StackDesk](https://stack-desk-one.vercel.app/)
+
+Explore the application using the Librarian or Student demo.
+No registration required.
 
 A library circulation desk and student portal for small collections. Two readers can want the same book at the same time. StackDesk distinguishes a title from its physical copies, protects each checkout and shows who can collect a returned copy next.
 
