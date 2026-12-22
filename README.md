@@ -8,12 +8,14 @@ A library circulation desk and student portal for small collections. Two readers
 
 ## Try the two roles
 
-Use Node.js 24 and npm. Start in the folder containing this README.
+Use Node.js 24 and npm. Open the folder containing package.json in VS Code and choose Terminal → New Terminal. The demo needs no database.
 
 ```sh
 npm ci
 npm run dev
 ```
+
+Keep the terminal open. Press Ctrl+C when you want to stop the server.
 
 Open [localhost:3000](http://localhost:3000) and select **Librarian demo**. No account or connection string is needed. Search BK1002 in Loans, return it and inspect the first reservation. Switch to student in the sidebar and try joining another queue. Reset demo restores the sample library. Changes live in sessionStorage for the current tab. The seed contains 55 titles, 64 copies, 24 fictional member profiles and dated borrowing records. Charts use those records and change after transactions.
 
@@ -90,9 +92,28 @@ The independent settings row contains the loan period, daily rate and pickup win
 ## Connect a real library
 
 1. Create a new Supabase project. Run [db/001_initial.sql](db/001_initial.sql) once. Keep the desk schema private.
-2. Copy .env.example to .env.local and fill NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and the private DATABASE_URL using the transaction pooler. Keep the latter on the server.
-3. Enable email confirmation, configure redirects, restart, register and sign in. Promote the verified owner using the [deployment guide](DEPLOYMENT_GUIDE.md). All new web accounts start as students.
-4. Only for a disposable migrated database with no library records, optionally run the command below. It loads sample members and books without creating any Supabase identities. The in-browser demo never requires it.
+2. For local development, run `cp -n .env.example .env.local` on macOS. Fill in the values below in `.env.local`. Keep this file out of Git. For a hosted site, add the same variables in Vercel under Settings → Environment Variables for Production.
+
+| Variable | Supabase value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key from API Keys |
+| `DATABASE_URL` | Server-only transaction pooler URI on port 6543 with the URL-encoded database password |
+
+3. In Supabase Authentication, enable email and password sign-in and email confirmation. Set the Site URL to the deployed HTTPS address or your local URL during development. Allow the exact redirect URLs for each environment, including `http://localhost:3000/` for local use. Configure email delivery before inviting users.
+4. Restart the local server or redeploy on Vercel. Register, confirm your email and sign in once to create your student account. To grant the first librarian access, copy your verified account UUID from Authentication → Users. Replace `YOUR_AUTH_UUID` in the following query and run it in the Supabase SQL Editor as the database owner.
+
+```sql
+update desk.users set role = 'librarian'
+where id = 'YOUR_AUTH_UUID'::uuid
+returning id, member, role;
+```
+
+Check that exactly one row was returned and sign in again. Verify that a second account still sees the student view.
+
+### Optional sample data
+
+Only for a disposable migrated database with no library records, optionally run the command below. It loads sample members and books without creating any Supabase identities. The in-browser demo never requires it.
 
 ```sh
 ALLOW_SAMPLE=yes node --env-file=.env.local --import tsx db/seed.ts
@@ -125,8 +146,6 @@ The [CI workflow](.github/workflows/ci.yml) runs the suites on a disposable Post
 
 ## Deployment and engineering decisions
 
-Import the repository root into Vercel as Next.js. Use Node 24, npm ci, npm run build and automatic output. Deploy without variables for a recruiter demo. Set the three variables and redeploy for persistent circulation.
+Import the repository root into Vercel as Next.js. Use Node 24, npm ci, npm run build and automatic output. For a browser-only demo, leave all three variables unset. Open the deployed URL and try the librarian demo. For persistent circulation, follow [Connect a real library](#connect-a-real-library), redeploy and verify that a signed-in account retains changes after signing out and back in.
 
 A single transaction-scoped advisory lock makes queue ordering and duplicate checks predictable. A database index also protects open checkouts. The trade-off is serialized library access and full-state reads. Pagination is client-side. For larger collections move filtering to SQL, scope locks to titles and members, and move access-triggered reminders to a scheduled worker. Notifications are in-app, dates use UTC and fines are whole rupees. See [architecture](docs/architecture.md) for failure modes.
-
-[Mac setup](SETUP_GUIDE.md) · [GitHub and Vercel](DEPLOYMENT_GUIDE.md) · [Interview practice](INTERVIEW_GUIDE.md) · [Contributing](CONTRIBUTING.md)
