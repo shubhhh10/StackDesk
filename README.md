@@ -23,7 +23,7 @@ npm run dev
 
 Keep the terminal open. Press Ctrl+C when you want to stop the server.
 
-Open [localhost:3000](http://localhost:3000) and select **Librarian demo**. No account or connection string is needed. Search BK1002 in Loans, return it and inspect the first reservation. Switch to student in the sidebar and try joining another queue. Reset demo restores the sample library. Changes live in sessionStorage for the current tab. The seed contains 55 titles, 64 copies, 24 fictional member profiles and dated borrowing records. Charts use those records and change after transactions.
+Open [StackDesk Live Demo](https://stack-desk-one.vercel.app/) and select Librarian demo. No account or connection string is needed. Search BK1002 in Loans, return it and inspect the first reservation. Switch to student in the sidebar and try joining another queue. Reset demo restores the sample library. Changes live in sessionStorage for the current tab. The seed contains 55 titles, 64 copies, 24 fictional member profiles and dated borrowing records. Charts use those records and change after transactions.
 
 | Welcome | Weekly report |
 |---|---|
